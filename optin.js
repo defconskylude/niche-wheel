@@ -181,7 +181,7 @@
         }
       }
     },
-    order: ["hero", "placements", "services", "awareness", "networks", "publishers", "data", "audiences", "b2b", "who", "steps", "niches", "faq", "final", "explorer"],
+    order: ["hero", "placements", "services", "awareness", "networks", "publishers", "data", "who", "steps", "faq", "final", "explorer"],
     imgBase: "https://defconskylude.github.io/niche-wheel/img/placements/",
     placements: {
       tag: "REAL PLACEMENTS",
