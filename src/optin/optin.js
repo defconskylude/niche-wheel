@@ -181,7 +181,7 @@
         }
       }
     },
-    order: ["hero", "placements", "services", "awareness", "networks", "publishers", "data", "audiences", "b2b", "who", "steps", "niches", "faq", "final"],
+    order: ["hero", "placements", "services", "awareness", "networks", "publishers", "data", "audiences", "b2b", "who", "steps", "niches", "faq", "final", "explorer"],
     imgBase: "https://defconskylude.github.io/niche-wheel/img/placements/",
     placements: {
       tag: "REAL PLACEMENTS",
@@ -341,6 +341,15 @@
       sub: "Book a strategy call. I'll show you the audiences I'd build for your offer, live.",
       bio: "Alvin Reyes is a media buyer with 15 years of paid media experience and 27 years in marketing. He finds the buyers businesses can't reach on Meta or Google and sends them to their funnel as pre-qualified traffic.",
       host: "Traffic & Targeting with Alvin Reyes"
+    },
+    // Audience dashboard at the very bottom (explorer.js, same file as the standalone GHL embed).
+    explorer: {
+      tag: "SEARCH EVERY AUDIENCE",
+      headline: "Find [[Your Exact Buyer]] In 5,300+ Ready-Made Audiences",
+      sub: "Type your niche, pick a category, and click any audience to see who's in it. Found a fit? Book a call and I'll build it for your offer.",
+      scriptUrl: "https://defconskylude.github.io/niche-wheel/explorer.js",
+      dataUrl: "https://defconskylude.github.io/niche-wheel/audiences.json",
+      cat: ""   // category to open on, e.g. "Health & wellness"; empty = all
     }
   };
 
@@ -373,6 +382,9 @@
   "p { margin: 0; }\n" +
   ".grad { background: radial-gradient(circle, var(--teal-l) 0%, var(--teal) 45%, var(--teal-d) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }\n" +
   ".on-navy .grad { background: linear-gradient(90deg, var(--teal-l), oklch(0.85 0.12 190)); -webkit-background-clip: text; background-clip: text; }\n" +
+  ".ttx-wrap { max-width: 1240px; }\n" +
+  ".ttx-mount { min-height: 420px; --ax-ink: " + T.ink + "; --ax-line: " + T.border + "; --ax-accent: " + T.tealDark + "; --ax-accent-soft: oklch(0.95 0.03 198); --ax-accent-ink: " + T.tealDark + "; --ax-accent-deep: oklch(0.33 0.08 196); --ax-accent-line: oklch(0.86 0.05 198); --ax-font: '" + T.font + "', system-ui, sans-serif; }\n" +
+  ".ttx-cta { display: flex; justify-content: center; margin-top: 36px; }\n" +
   ".head { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 820px; margin: 0 auto 44px; }\n" +
   ".head .sub { color: var(--muted); font-size: 18px; max-width: 64ch; }\n" +
   ".on-navy .head .sub { color: oklch(0.82 0.02 250); }\n" +
@@ -799,6 +811,9 @@
     final: function (fi) {
       return '<section class="on-navy final"><div class="wrap"><div class="inner">' + tag(fi.host, true) + "<h2>" + hl(fi.headline) + '</h2><p class="sub">' + esc(fi.sub) + "</p>" + cta(C.cta, "final") +
         (fi.bio ? '<p class="bio"><b>About:</b> ' + esc(fi.bio) + "</p>" : "") + "</div></div></section>";
+    },
+    explorer: function (x) {
+      return '<section class="light ttx"><div class="wrap ttx-wrap">' + head(x) + '<div class="ttx-mount"></div><div class="ttx-cta">' + cta(C.cta, "explorer") + "</div></div></section>";
     }
   };
   function html() {
@@ -1077,6 +1092,19 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
     window.TTOptin = { open: open, close: close, config: C };
     if (C.audiences && C.audiences.view !== "explorer") initAudienceTabs(ROOT); else initAudiences(ROOT, modal);
+    // audience dashboard (bottom section): load explorer.js when the visitor scrolls near it
+    var ttx = ROOT.querySelector(".ttx-mount");
+    if (ttx && C.explorer) {
+      var ttxGo = function () {
+        var m = function () { window.TTAudienceExplorer.mount(ttx, { dataUrl: C.explorer.dataUrl, cat: C.explorer.cat, header: false }); };
+        if (window.TTAudienceExplorer) return m();
+        var sc = document.createElement("script"); sc.src = C.explorer.scriptUrl; sc.async = true; sc.onload = m; document.body.appendChild(sc);
+      };
+      if ("IntersectionObserver" in window) {
+        var ttxIo = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { ttxIo.disconnect(); ttxGo(); } }, { rootMargin: "1200px 0px" });
+        ttxIo.observe(ttx);
+      } else ttxGo();
+    }
 
     // sticky CTA appears after the hero scrolls away, hides at the final section
     var sticky = ROOT.querySelector(".sticky");

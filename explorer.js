@@ -3,26 +3,31 @@
      <div id="tt-audiences"></div>
      <script src="https://defconskylude.github.io/niche-wheel/explorer.js" async></script>
    Data: audiences.json next to this file (or set data-src on the div).
-   Optional: data-cat="Health & wellness" on the div to open on one category. */
+   Optional: data-cat="Health & wellness" on the div to open on one category; data-header="off" hides the title.
+   Colors/font can be themed from the page with --ax-accent, --ax-bg, --ax-ink, --ax-font, etc. */
 (function () {
   var SCRIPT = document.currentScript;
   var BASE = SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/[^\/]*$/, "") : "https://defconskylude.github.io/niche-wheel/";
   var PAGE = 50;
 
-  function boot() {
-    var host = document.getElementById("tt-audiences");
+  // mount(el, { dataUrl, cat, header }) — used by optin.js to place the dashboard inside its own page.
+  function mount(host, o) {
+    o = o || {};
     if (!host || host.__ttAud) return;
     host.__ttAud = true;
-    var src = host.getAttribute("data-src") || BASE + "audiences.json";
-    var startCat = host.getAttribute("data-cat") || "";
+    var src = o.dataUrl || host.getAttribute("data-src") || BASE + "audiences.json";
+    var startCat = o.cat || host.getAttribute("data-cat") || "";
     var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
     root.innerHTML = "<style>" + CSS + "</style>" + SHELL;
     var $ = function (s) { return root.querySelector(s); };
+    if (o.header === false || host.getAttribute("data-header") === "off") { $(".hd").hidden = true; $(".aex").classList.add("embed"); }
     $(".status").textContent = "Loading audiences…";
     fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { init(root, $, d, startCat); })
       .catch(function () { $(".status").textContent = "Couldn't load the audience list. Refresh the page to try again."; });
   }
+  function boot() { mount(document.getElementById("tt-audiences")); }
+  window.TTAudienceExplorer = { mount: mount };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fmt(n) {
@@ -194,9 +199,10 @@
   var CSS = [
     ":host{display:block}",
     "*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}",
-    ".aex{--bg:#F6F7FB;--card:#FFFFFF;--ink:#0F1B2D;--muted:#5B6478;--line:#E2E6EF;--accent:#FF5A00;--accent-soft:#FFF1E8;--b2b:#2563EB;--b2c:#0E9F6E;",
-    "background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:28px 16px 36px}",
+    ".aex{--bg:var(--ax-bg,#F6F7FB);--card:#FFFFFF;--ink:var(--ax-ink,#0F1B2D);--muted:#5B6478;--line:var(--ax-line,#E2E6EF);--accent:var(--ax-accent,#FF5A00);--accent-soft:var(--ax-accent-soft,#FFF1E8);--accent-ink:var(--ax-accent-ink,#9A3400);--accent-deep:var(--ax-accent-deep,#B33F00);--accent-line:var(--ax-accent-line,#FFD3B8);--font:var(--ax-font,Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif);--b2b:#2563EB;--b2c:#0E9F6E;",
+    "background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;font-family:var(--font);padding:28px 16px 36px}",
     ".wrap{max-width:1200px;margin:0 auto;display:grid;gap:16px}",
+    ".aex.embed{background:transparent;padding:0}",
     ".hd h2{margin:0;font-size:clamp(26px,3.6vw,38px);line-height:1.1;letter-spacing:-.01em}",
     ".sub{margin:6px 0 0;color:var(--muted);max-width:70ch}.sub b{color:var(--ink)}",
     ".controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}",
@@ -210,7 +216,7 @@
     ".cats{display:flex;flex-wrap:wrap;gap:8px}",
     ".chip{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;line-height:1;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;cursor:pointer}",
     ".chip:hover{border-color:var(--muted)}",
-    ".chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:#9A3400}",
+    ".chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}",
     ".chip .n{color:var(--muted);font-weight:500;font-size:12px}",
     ".tag{display:inline-block;font-weight:700;font-size:10px;line-height:1;font-family:inherit;letter-spacing:.06em;padding:3px 6px;border-radius:5px;color:#fff;vertical-align:1px}",
     ".tag.b2b{background:var(--b2b)}.tag.b2c{background:var(--b2c)}.tag.b2b\\+b2c{background:#7C3AED}",
@@ -231,13 +237,13 @@
     ".trail{font-size:12.5px;color:var(--muted);margin-top:2px}",
     ".aud{min-width:260px}.nic{min-width:150px}.prv{color:var(--muted);font-size:14px;min-width:120px}",
     "tr.det td{background:var(--accent-soft);border-top:0;padding-top:0}",
-    ".detbox{background:var(--card);border:1px solid #FFD3B8;border-radius:10px;padding:14px 16px;display:grid;gap:10px}",
+    ".detbox{background:var(--card);border:1px solid var(--accent-line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}",
     ".desc{margin:0;max-width:90ch;white-space:pre-line}.muted{color:var(--muted)}",
     ".full{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px}.full span{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}",
     ".full code{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:#F1F3F8;padding:5px 8px;border-radius:6px;word-break:break-word}",
     ".copy{font-weight:600;font-size:13px;line-height:1;font-family:inherit;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}",
-    ".more{justify-self:center;font-weight:700;font-size:15px;line-height:1;font-family:inherit;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;box-shadow:0 4px 0 #B33F00}",
-    ".more:active{transform:translateY(3px);box-shadow:0 1px 0 #B33F00}",
+    ".more{justify-self:center;font-weight:700;font-size:15px;line-height:1;font-family:inherit;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:14px 26px;cursor:pointer;box-shadow:0 4px 0 var(--accent-deep)}",
+    ".more:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-deep)}",
     ".foot{margin:0;font-size:12px;color:var(--muted)}",
     ".dev{font-weight:500;color:var(--muted);font-size:13px}",
     "button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}",
